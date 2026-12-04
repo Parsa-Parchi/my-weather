@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>هوای شهر من</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header>
+            <h1>هوای شهر من</h1>
+            <p>وضعیت فعلی و پیش‌بینی هفت روز آینده</p>
+        </header>
+
+        <!-- City search form -->
+        <form id="search-form">
+            <input
+                type="text"
+                id="city-input"
+                placeholder="نام شهر را وارد کنید..."
+                aria-label="نام شهر"
+                autocomplete="off"
+            >
+
+            <button type="submit" id="search-btn">
+                جستجو
+            </button>
+        </form>
+
+        <!-- Recently viewed cities -->
+        <div id="recent" class="recent"></div>
+
+        <!-- Status and error messages -->
+        <p id="message" role="status" aria-live="polite"></p>
+
+        <!-- City search results -->
+        <div id="results"></div>
+
+        <!-- Temperature unit toggle -->
+        <div class="toolbar">
+            <button type="button" id="unit-btn">
+                نمایش به فارنهایت
+            </button>
+        </div>
+
+        <!-- Weather information -->
+        <section id="weather-section" hidden>
+
+            <!-- Current weather card -->
+            <article id="current-card" class="weather-card">
+
+                <h2 id="city-name"></h2>
+
+                <div id="weather-icon"></div>
+
+                <p id="temperature"></p>
+
+                <p id="weather-description"></p>
+
+                <p id="feels-like"></p>
+
+                <div class="weather-details">
+                    <p id="humidity"></p>
+                    <p id="wind-speed"></p>
+                </div>
+
+            </article>
+
+            <!-- Seven-day weather forecast -->
+            <h2 class="forecast-title">
+                پیش‌بینی هفت روز آینده
+            </h2>
+
+            <div id="forecast" class="forecast-grid"></div>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>
