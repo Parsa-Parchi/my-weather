@@ -6,6 +6,7 @@ const searchBtn = document.getElementById("search-btn");
 const message = document.getElementById("message");
 const results = document.getElementById("results");
 const weatherSection = document.getElementById("weather-section");
+const unitButton = document.getElementById("unit-btn");
 
 // Set the geocoding API URL
 const SEARCH_API =
@@ -24,7 +25,7 @@ const WEATHER_API =
 let currentWeather = null;
 
 
-
+let useFahrenheit = false;
 
 // Map WMO weather codes to Persian descriptions and icons
 const weatherCodes = [
@@ -238,13 +239,19 @@ function formatNumber(value) {
     });
 }
 
-// Format temperatures in Celsius
+// Format temperatures in Celsius or Fahrenheit
 function formatTemperature(value) {
     if (!Number.isFinite(value)) {
         return "نامشخص";
     }
 
-    return formatNumber(value) + " °C";
+    const temperature = useFahrenheit
+        ? (value * 9 / 5) + 32
+        : value;
+
+    const unit = useFahrenheit ? "°F" : "°C";
+
+    return formatNumber(temperature) + " " + unit;
 }
 
 // Build the weather API request URL
@@ -330,10 +337,120 @@ function renderWeather() {
         "night",
         current.is_day === 0
     );
+
+    // Display the seven-day forecast
+    renderForecast(currentWeather.daily);
 }
 
 
 
 
+
+// Create a text element with an optional CSS class
+function createElement(tag, text, className = "") {
+    const element = document.createElement(tag);
+
+    element.textContent = text;
+    element.className = className;
+
+    return element;
+}
+
+// Display the seven-day weather forecast
+function renderForecast(daily) {
+    const forecast = document.getElementById("forecast");
+
+    forecast.replaceChildren();
+
+    // Create one card for each forecast day
+    for (let i = 0; i < daily.time.length; i++) {
+
+        const card = document.createElement("article");
+        card.className = "forecast-card";
+
+        // Display Persian weekday names
+        const dayName = i === 0
+            ? "امروز"
+            : new Date(
+                daily.time[i] + "T12:00:00"
+            ).toLocaleDateString("fa-IR", {
+                weekday: "long"
+            });
+
+        // Get the weather description and icon
+        const info = getWeatherInfo(daily.weather_code[i]);
+
+        // Add the weekday name
+        card.appendChild(
+            createElement("h3", dayName)
+        );
+
+        // Add the weather icon
+        card.appendChild(
+            createElement(
+                "div",
+                info.icon,
+                "forecast-icon"
+            )
+        );
+
+        // Add the weather description
+        card.appendChild(
+            createElement("p", info.text)
+        );
+
+        // Display the maximum temperature
+        card.appendChild(
+            createElement(
+                "p",
+                "بیشینه: " +
+                formatTemperature(daily.temperature_2m_max[i]),
+                "max-temp"
+            )
+        );
+
+        // Display the minimum temperature
+        card.appendChild(
+            createElement(
+                "p",
+                "کمینه: " +
+                formatTemperature(daily.temperature_2m_min[i]),
+                "min-temp"
+            )
+        );
+
+        // Display precipitation probability
+        card.appendChild(
+            createElement(
+                "p",
+                "احتمال بارش: " +
+                formatNumber(
+                    daily.precipitation_probability_max[i]
+                ) + "٪",
+                "rain-chance"
+            )
+        );
+
+        forecast.appendChild(card);
+    }
+}
+
+
+
 // Handle search form submission
 searchForm.addEventListener("submit", searchCity);
+
+// Handle temperature unit changes
+unitButton.addEventListener("click", () => {
+    if (!currentWeather) {
+        return;
+    }
+
+    useFahrenheit = !useFahrenheit;
+
+    unitButton.textContent = useFahrenheit
+        ? "نمایش به سلسیوس"
+        : "نمایش به فارنهایت";
+
+    renderWeather();
+});
