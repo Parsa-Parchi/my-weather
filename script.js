@@ -7,6 +7,7 @@ const message = document.getElementById("message");
 const results = document.getElementById("results");
 const weatherSection = document.getElementById("weather-section");
 const unitButton = document.getElementById("unit-btn");
+const CACHE_DURATION = 30 * 60 * 1000;
 
 // Set the geocoding API URL
 const SEARCH_API =
@@ -75,6 +76,53 @@ async function fetchJSON(url) {
     return await response.json();
 }
 
+
+// Create a unique cache key for each city
+function getWeatherCacheKey(city) {
+    return `weather-${city.id ?? `${city.latitude}-${city.longitude}`}`;
+}
+
+// Read cached weather data
+function readWeatherCache(city) {
+    try {
+        const saved = localStorage.getItem(
+            getWeatherCacheKey(city)
+        );
+
+        if (!saved) {
+            return null;
+        }
+
+        const cached = JSON.parse(saved);
+
+        if (!cached.data || !Number.isFinite(cached.timestamp)) {
+            return null;
+        }
+
+        return cached;
+
+    } catch (error) {
+        console.warn("Cache read failed:", error);
+        return null;
+    }
+}
+
+// Save weather data in localStorage
+function saveWeatherCache(city, data) {
+    try {
+        localStorage.setItem(
+            getWeatherCacheKey(city),
+            JSON.stringify({
+                timestamp: Date.now(),
+                data: data
+            })
+        );
+
+    } catch (error) {
+        console.warn("Cache save failed:", error);
+    }
+}
+
 // Create a full city label
 function getCityLabel(city) {
     return [
@@ -99,7 +147,7 @@ async function selectCity(city) {
     try {
         await loadWeather(city);
 
-        showMessage("");
+        
 
     } catch (error) {
         showMessage(
@@ -277,18 +325,74 @@ function createWeatherURL(city) {
     return `${WEATHER_API}?${params.toString()}`;
 }
 
-// Fetch weather data for the selected city
+// Fetch weather data with localStorage caching
 async function loadWeather(city) {
-    const url = createWeatherURL(city);
 
-    const data = await fetchJSON(url);
+    const cached = readWeatherCache(city);
 
-    currentCity = city;
-    currentWeather = data;
+    const age = cached
+        ? Date.now() - cached.timestamp
+        : Infinity;
 
-    renderWeather();
+    // Use cached data if it is less than 30 minutes old
+    if (cached && age < CACHE_DURATION) {
 
-    weatherSection.hidden = false;
+        currentCity = city;
+        currentWeather = cached.data;
+
+        renderWeather();
+        weatherSection.hidden = false;
+
+        const minutesLeft = Math.ceil(
+            (CACHE_DURATION - age) / 60000
+        );
+
+        showMessage(
+            `اطلاعات از حافظه موقت بارگذاری شد؛ ${formatNumber(minutesLeft)} دقیقه تا انقضا باقی مانده است.`,
+            "warning"
+        );
+
+        return;
+    }
+
+    try {
+
+        // Request fresh weather data
+        const data = await fetchJSON(
+            createWeatherURL(city)
+        );
+
+        saveWeatherCache(city, data);
+
+        currentCity = city;
+        currentWeather = data;
+
+        renderWeather();
+        weatherSection.hidden = false;
+
+        showMessage("");
+
+    } catch (error) {
+
+        // Use old cached data if the request fails
+        if (cached) {
+
+            currentCity = city;
+            currentWeather = cached.data;
+
+            renderWeather();
+            weatherSection.hidden = false;
+
+            showMessage(
+                "اتصال برقرار نشد؛ داده قدیمی نمایش داده می‌شود.",
+                "warning"
+            );
+
+            return;
+        }
+
+        throw error;
+    }
 }
 
 // Display the current weather information
