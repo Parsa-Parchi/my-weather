@@ -1,0 +1,258 @@
+
+/* Reset box sizing */
+* {
+    box-sizing: border-box;
+}
+
+/* Set the main page appearance */
+body {
+    margin: 0;
+    background-color: #edf2f7;
+    color: #1e293b;
+    font-family: Tahoma, Arial, sans-serif;
+    line-height: 1.8;
+}
+
+/* Limit the main container width */
+.container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+/* Style the page header */
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+/* Style the main heading */
+header h1 {
+    color: #1d4ed8;
+    font-size: 32px;
+    margin-bottom: 5px;
+}
+
+/* Arrange the search form */
+#search-form {
+    display: flex;
+    gap: 10px;
+}
+
+/* Style the city input */
+#city-input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font: inherit;
+    outline-color: #2563eb;
+}
+
+/* Set the default button appearance */
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    background-color: #2563eb;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* Change button color on hover */
+button:hover {
+    background-color: #1d4ed8;
+}
+
+/* Style disabled buttons */
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Style the message area */
+#message {
+    color: #475569;
+    margin: 15px 0;
+}
+
+/* Style error messages */
+#message.error {
+    color: #b91c1c;
+}
+
+/* Style stale data warnings */
+#message.warning {
+    color: #92400e;
+}
+
+/* Arrange city search results */
+#results {
+    display: grid;
+    gap: 8px;
+}
+
+/* Style city selection buttons */
+#results button {
+    background-color: white;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    text-align: right;
+}
+
+/* Highlight city buttons on hover */
+#results button:hover {
+    background-color: #dbeafe;
+}
+
+/* Arrange recently viewed cities */
+.recent {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 15px;
+}
+
+/* Style recent city buttons */
+.recent button {
+    background-color: #e0e7ff;
+    color: #1e40af;
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+/* Position the temperature unit button */
+.toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin: 15px 0;
+}
+
+/* Style the temperature unit button */
+#unit-btn {
+    background-color: #475569;
+    font-size: 13px;
+}
+
+/* Style the current weather card for daytime */
+.weather-card {
+    background: linear-gradient(135deg, #2563eb, #38bdf8);
+    color: white;
+    border-radius: 20px;
+    padding: 25px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    box-shadow: 0 5px 15px #00000015;
+}
+
+/* Change the weather card appearance at night */
+.weather-card.night {
+    background: linear-gradient(135deg, #0f172a, #334155);
+}
+
+/* Set the current weather icon size */
+#weather-icon {
+    font-size: 65px;
+}
+
+/* Style the current temperature */
+#temperature {
+    font-size: 48px;
+    font-weight: bold;
+    margin: 0;
+}
+
+/* Arrange humidity and wind information */
+.weather-details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    gap: 10px;
+    border-top: 1px solid #ffffff50;
+    margin-top: 20px;
+    padding-top: 10px;
+}
+
+/* Style the forecast section heading */
+.forecast-title {
+    margin-top: 30px;
+    font-size: 20px;
+}
+
+/* Display seven forecast cards in one row */
+.forecast-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+}
+
+/* Style each daily forecast card */
+.forecast-card {
+    background-color: white;
+    border-radius: 12px;
+    padding: 10px 4px;
+    text-align: center;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    box-shadow: 0 3px 8px #0000000c;
+}
+
+/* Style forecast card text */
+.forecast-card p {
+    margin: 6px 0;
+    font-size: 12px;
+}
+
+/* Style weekday names */
+.forecast-card h3 {
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Set the daily weather icon size */
+.forecast-icon {
+    font-size: 30px;
+}
+
+/* Style maximum temperatures */
+.max-temp {
+    color: #b91c1c;
+}
+
+/* Style minimum temperatures */
+.min-temp {
+    color: #1d4ed8;
+}
+
+/* Style precipitation probability */
+.rain-chance {
+    color: #0369a1;
+}
+
+/* Apply responsive styles for screens below 600px */
+@media (width < 600px) {
+
+    /* Reduce container spacing */
+    .container {
+        padding: 12px;
+        margin: 10px auto;
+    }
+
+    /* Stack forecast cards vertically */
+    .forecast-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Improve forecast text readability */
+    .forecast-card p {
+        font-size: 14px;
+    }
+
+    /* Reduce button padding on small screens */
+    button {
+        padding: 10px 12px;
+    }
+}
