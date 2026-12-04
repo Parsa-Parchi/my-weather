@@ -15,6 +15,32 @@ const SEARCH_API =
 let busy = false;
 let currentCity = null;
 
+
+// Set the weather forecast API URL
+const WEATHER_API =
+    "https://api.open-meteo.com/v1/forecast";
+
+// Store the current weather data
+let currentWeather = null;
+
+
+
+
+// Map WMO weather codes to Persian descriptions and icons
+const weatherCodes = [
+    { codes: [0], text: "صاف", icon: "☀️" },
+    { codes: [1, 2], text: "کمی ابری", icon: "🌤️" },
+    { codes: [3], text: "ابری", icon: "☁️" },
+    { codes: [45, 48], text: "مه", icon: "🌫️" },
+    { codes: [51, 53, 55, 56, 57], text: "نم‌نم باران", icon: "🌦️" },
+    { codes: [61, 63, 65, 66, 67], text: "باران", icon: "🌧️" },
+    { codes: [71, 73, 75, 77], text: "برف", icon: "❄️" },
+    { codes: [80, 81, 82], text: "رگبار باران", icon: "🌧️" },
+    { codes: [85, 86], text: "رگبار برف", icon: "🌨️" },
+    { codes: [95, 96, 99], text: "رعد و برق", icon: "⛈️" }
+];
+
+
 // Display a status or error message
 function showMessage(text, type = "") {
     message.textContent = text;
@@ -57,16 +83,36 @@ function getCityLabel(city) {
     ].join("، ");
 }
 
-// Handle the selected city
-function selectCity(city) {
-    currentCity = city;
 
+// Handle city selection and load its weather
+async function selectCity(city) {
     results.replaceChildren();
 
-    showMessage(
-        "شهر انتخاب‌شده: " + getCityLabel(city)
-    );
+    weatherSection.hidden = true;
+    currentWeather = null;
+
+    setBusy(true);
+
+    showMessage("در حال دریافت وضعیت هوا...");
+
+    try {
+        await loadWeather(city);
+
+        showMessage("");
+
+    } catch (error) {
+        showMessage(
+            "دریافت وضعیت هوا امکان‌پذیر نیست.",
+            "error"
+        );
+
+        console.error(error);
+
+    } finally {
+        setBusy(false);
+    }
 }
+
 
 // Display the available city search results
 function renderResults(cities) {
@@ -145,7 +191,7 @@ async function searchCity(event) {
 
         // Select a single city or display multiple results
         if (data.results.length === 1) {
-            selectCity(data.results[0]);
+            await selectCity(data.results[0]);
         } else {
             showMessage("");
             renderResults(data.results);
@@ -163,6 +209,131 @@ async function searchCity(event) {
         setBusy(false);
     }
 }
+
+
+
+
+// Find the description and icon for a weather code
+function getWeatherInfo(code) {
+    for (const item of weatherCodes) {
+        if (item.codes.includes(code)) {
+            return item;
+        }
+    }
+
+    return {
+        text: "نامشخص",
+        icon: "❓"
+    };
+}
+
+// Format numbers using Persian digits
+function formatNumber(value) {
+    if (!Number.isFinite(value)) {
+        return "نامشخص";
+    }
+
+    return value.toLocaleString("fa-IR", {
+        maximumFractionDigits: 1
+    });
+}
+
+// Format temperatures in Celsius
+function formatTemperature(value) {
+    if (!Number.isFinite(value)) {
+        return "نامشخص";
+    }
+
+    return formatNumber(value) + " °C";
+}
+
+// Build the weather API request URL
+function createWeatherURL(city) {
+    const params = new URLSearchParams({
+        latitude: city.latitude,
+        longitude: city.longitude,
+
+        current:
+            "temperature_2m,apparent_temperature," +
+            "relative_humidity_2m,wind_speed_10m," +
+            "weather_code,is_day",
+
+        daily:
+            "weather_code,temperature_2m_max," +
+            "temperature_2m_min," +
+            "precipitation_probability_max",
+
+        timezone: "auto",
+        forecast_days: "7"
+    });
+
+    return `${WEATHER_API}?${params.toString()}`;
+}
+
+// Fetch weather data for the selected city
+async function loadWeather(city) {
+    const url = createWeatherURL(city);
+
+    const data = await fetchJSON(url);
+
+    currentCity = city;
+    currentWeather = data;
+
+    renderWeather();
+
+    weatherSection.hidden = false;
+}
+
+// Display the current weather information
+function renderWeather() {
+    if (!currentWeather || !currentCity) {
+        return;
+    }
+
+    const current = currentWeather.current;
+
+    const info = getWeatherInfo(current.weather_code);
+
+    document.getElementById("city-name").textContent =
+        currentCity.name + "، " +
+        (currentCity.country || "کشور نامشخص");
+
+    document.getElementById("temperature").textContent =
+        formatTemperature(current.temperature_2m);
+
+    document.getElementById("feels-like").textContent =
+        "دمای احساسی: " +
+        formatTemperature(current.apparent_temperature);
+
+    document.getElementById("humidity").textContent =
+        "رطوبت: " +
+        formatNumber(current.relative_humidity_2m) + "٪";
+
+    document.getElementById("wind-speed").textContent =
+        "سرعت باد: " +
+        formatNumber(current.wind_speed_10m) + " km/h";
+
+    document.getElementById("weather-description").textContent =
+        info.text;
+
+    // Use a moon icon for clear weather at night
+    document.getElementById("weather-icon").textContent =
+        current.is_day === 0 && current.weather_code === 0
+            ? "🌙"
+            : info.icon;
+
+    // Switch between daytime and nighttime CSS styles
+    const currentCard =
+        document.getElementById("current-card");
+
+    currentCard.classList.toggle(
+        "night",
+        current.is_day === 0
+    );
+}
+
+
+
 
 // Handle search form submission
 searchForm.addEventListener("submit", searchCity);
